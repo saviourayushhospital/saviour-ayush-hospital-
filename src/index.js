@@ -72,5 +72,4 @@ app.patch('/api/staff/:id/password',auth,admin,async(req,res)=>{const password=S
 app.get('/api/export.csv',auth,admin,async(req,res)=>{const rows=await env.DB.prepare('SELECT * FROM patients ORDER BY visit_date DESC LIMIT 10000').all();const fields=['Patient Name','Phone','Visit Date','Purpose','Branch','Patient Location','Appointment Date','Follow-up Date','Follow-up Status','Added By','Created At'];const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const lines=[fields.map(q).join(',')];for(const p of rows.results)lines.push([p.patient_name,p.phone,p.visit_date,p.purpose,p.branch,p.patient_location,p.appointment_date,p.follow_up_date,p.follow_up_status,p.created_by_name,p.created_at].map(q).join(','));res.set('Content-Type','text/csv; charset=utf-8');res.set('Content-Disposition','attachment; filename="saviour-patient-register.csv"');res.send('\uFEFF'+lines.join('\n'));});
 app.use((err,req,res,next)=>{console.error('API error',err);if(!res.headersSent)res.status(500).json({error:'Something went wrong. Please try again.'});});
 app.listen(3000);
-const expressHandler=httpServerHandler({port:3000});
-export default { async fetch(request, bindings, context) { const url=new URL(request.url); if(url.pathname.startsWith('/api/')) return expressHandler(request); return bindings.ASSETS.fetch(request); } };
+export default httpServerHandler({ port: 3000 });
